@@ -2,7 +2,7 @@
 #define MULTIMAPORDERBOOK_HPP
 
 #include "Order.hpp"
-#include "MatchingAlgorithm.hpp"
+#include "MultiMapMatchingAlgorithm.hpp"
 #include "SpdlogLogger.hpp"
 #include "IOrderBook.hpp"
 #include <map>

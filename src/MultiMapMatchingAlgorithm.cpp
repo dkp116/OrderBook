@@ -1,7 +1,7 @@
 #include <algorithm>
-#include "MatchingAlgorithm.hpp"
+#include "MultiMapMatchingAlgorithm.hpp"
 
-bool MatchingAlgorithm::anyOrdersToMatch()
+bool MultiMapMatchingAlgorithm::anyOrdersToMatch()
 {
     if (!Bids.empty() && !Asks.empty())
     {
@@ -10,7 +10,7 @@ bool MatchingAlgorithm::anyOrdersToMatch()
     return false;
 }
 
-bool MatchingAlgorithm::validateOrdersToMatch()
+bool MultiMapMatchingAlgorithm::validateOrdersToMatch()
 {
     if (Bids.empty() || Asks.empty())
         return false;
@@ -21,7 +21,7 @@ bool MatchingAlgorithm::validateOrdersToMatch()
     return topBuyOrder.getPrice() >= topAskOrder.getPrice();
 }
 
-void MatchingAlgorithm::FillOrder()
+void MultiMapMatchingAlgorithm::FillOrder()
 {
     if (Bids.empty() || Asks.empty())
         return;
@@ -45,13 +45,13 @@ void MatchingAlgorithm::FillOrder()
     topBuyOrder.newQuantity(std::max(0, remainingBuy));
     topAskOrder.newQuantity(std::max(0, remainingSell));
 }
-void MatchingAlgorithm::MakeQuantityNonNegative(double &remainingQuantityBids, double &remainingQuanityAsks)
+void MultiMapMatchingAlgorithm::MakeQuantityNonNegative(double &remainingQuantityBids, double &remainingQuanityAsks)
 {
     remainingQuantityBids = std::max(0.0, remainingQuantityBids);
     remainingQuanityAsks = std::max(0.0, remainingQuanityAsks);
 }
 
-void MatchingAlgorithm::CleanOrders()
+void MultiMapMatchingAlgorithm::CleanOrders()
 {
     while (!Bids.empty() && Bids.begin()->second.getQuantity() <= 0)
     {
@@ -70,7 +70,7 @@ void MatchingAlgorithm::CleanOrders()
     }
 }
 
-void MatchingAlgorithm::matchTopOfBook()
+void MultiMapMatchingAlgorithm::matchTopOfBook()
 {
     while (anyOrdersToMatch() && validateOrdersToMatch())
     {
@@ -79,7 +79,7 @@ void MatchingAlgorithm::matchTopOfBook()
     }
 }
 
-void MatchingAlgorithm::LogTrade(uint64_t bidID,uint64_t askID, double priceExectued,int quantity)
+void MultiMapMatchingAlgorithm::LogTrade(uint64_t bidID,uint64_t askID, double priceExectued,int quantity)
 {
     logger->logTrade( bidID , askID, priceExectued, quantity);
 }
