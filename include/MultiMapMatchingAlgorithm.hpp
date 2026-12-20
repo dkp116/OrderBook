@@ -1,5 +1,5 @@
-#ifndef MATCHINGALGORITHM_HPP
-#define MATCHINGALGORITHM_HPP
+#ifndef MULTIMAPMATCHINGALGORITHM_HPP
+#define MULTIMAPMATCHINGALGORITHM_HPP
 
 #include "Order.hpp"
 #include "SpdlogLogger.hpp"
@@ -10,7 +10,7 @@
 #include <memory>
 #include <cstdint>
 
-class MatchingAlgorithm : public IMatchingAlgorithm
+class MultiMapMatchingAlgorithm : public IMatchingAlgorithm
 {
 private:
     std::multimap<double, Order, std::greater<double>> &Bids;
@@ -20,7 +20,7 @@ private:
     std::shared_ptr<ILogger> logger;
 
 public:
-    MatchingAlgorithm(std::multimap<double, Order, std::greater<double>> &Bids_, std::multimap<double, Order, std::less<double>> &Asks_, std::unordered_map<uint64_t, typename std::multimap<double, Order, std::greater<double>>::iterator> &bidIterators_, std::unordered_map<uint64_t, typename std::multimap<double, Order, std::less<double>>::iterator> &askIterators_,
+    MultiMapMatchingAlgorithm(std::multimap<double, Order, std::greater<double>> &Bids_, std::multimap<double, Order, std::less<double>> &Asks_, std::unordered_map<uint64_t, typename std::multimap<double, Order, std::greater<double>>::iterator> &bidIterators_, std::unordered_map<uint64_t, typename std::multimap<double, Order, std::less<double>>::iterator> &askIterators_,
                       std::shared_ptr<ILogger> logger_) : Bids(Bids_), Asks(Asks_),
                                                           bidIterators(bidIterators_), askIterators(askIterators_), logger(logger_) {};
     bool anyOrdersToMatch();

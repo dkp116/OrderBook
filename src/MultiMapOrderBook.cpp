@@ -17,7 +17,7 @@ void MultiMapOrderBook::AddOrder(const Order &newOrderPlaced)
 
 void MultiMapOrderBook::MatchOrders()
 {
-    MatchingAlgorithm matcher(Bids, Asks, bidIterators, askIterators, logger);
+    MultiMapMatchingAlgorithm matcher(Bids, Asks, bidIterators, askIterators, logger);
     matcher.matchTopOfBook();
 }
 
