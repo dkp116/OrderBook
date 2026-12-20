@@ -1,21 +1,16 @@
-set(This OrderBookTests)
+set(This OrderbookTests)
 
-set(Sources OrderBookTests.cpp MatchingAlgorithmTests.cpp ServerTest.cpp)
+file(GLOB_RECURSE TestSources CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+)
 
-add_executable(${This} ${Sources})
+add_executable(${This} ${TestSources})
 
-target_link_libraries(${This}
-    PUBLIC
-    gtest_main
-    Order
-    OrderBook
-    MatchingAlgorithm
-    Logger
-    Server
-    
-    
+target_link_libraries(${This} PRIVATE
+    GTest::gtest_main
+    spdlog::spdlog
+    OrderbookCore
 )
 
 include(GoogleTest)
-
 gtest_discover_tests(${This})
