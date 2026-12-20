@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "Order.hpp"
-#include "OrderBook.hpp"
+#include "MultiMapOrderBook.hpp"
 
 // --------------------
 // ORDER TESTS
@@ -39,7 +39,7 @@ TEST(OrderTest, GetOrderIDIsMonotonic)
 
 TEST(OrderBookTest, BuyOrderAddedToBuySide)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     ob.AddOrder(Order(BUY, 5, 100.0));
 
@@ -49,7 +49,7 @@ TEST(OrderBookTest, BuyOrderAddedToBuySide)
 
 TEST(OrderBookTest, SellOrderAddedToSellSide)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     ob.AddOrder(Order(SELL, 2, 105.0));
 
@@ -59,7 +59,7 @@ TEST(OrderBookTest, SellOrderAddedToSellSide)
 
 TEST(OrderBookTest, MultipleOrdersAddedCorrectly)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     ob.AddOrder(Order(BUY, 1, 100.0));
     ob.AddOrder(Order(SELL, 2, 105.0));
@@ -70,7 +70,7 @@ TEST(OrderBookTest, MultipleOrdersAddedCorrectly)
 
 TEST(OrderBookTest, ReorderWhenMultipleBuyOrders)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     ob.AddOrder(Order(BUY, 1, 100.0));
     ob.AddOrder(Order(BUY, 1, 105.0));
@@ -86,7 +86,7 @@ TEST(OrderBookTest, ReorderWhenMultipleBuyOrders)
 
 TEST(OrderBookTest, ReorderWhenMultipleSellOrders)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     ob.AddOrder(Order(SELL, 1, 100.0));
     ob.AddOrder(Order(SELL, 1, 105.0));
@@ -102,7 +102,7 @@ TEST(OrderBookTest, ReorderWhenMultipleSellOrders)
 
 TEST(OrderBookTest, AddOrderAndMatchTriggersMatching)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     ob.addOrderAndMatch(Order(BUY, 1, 120.0));
     ob.addOrderAndMatch(Order(SELL, 1, 110.0));
@@ -113,7 +113,7 @@ TEST(OrderBookTest, AddOrderAndMatchTriggersMatching)
 
 TEST(OrderBookTest, NoMatchWhenPricesDoNotCross)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     ob.addOrderAndMatch(Order(BUY, 1, 100.0));
     ob.addOrderAndMatch(Order(SELL, 1, 110.0));
@@ -124,7 +124,7 @@ TEST(OrderBookTest, NoMatchWhenPricesDoNotCross)
 
 TEST(OrderBookTest, PartialFillKeepsRemainingQuantity)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     ob.AddOrder(Order(BUY, 5, 120.0));
     ob.addOrderAndMatch(Order(SELL, 2, 110.0));
@@ -135,7 +135,7 @@ TEST(OrderBookTest, PartialFillKeepsRemainingQuantity)
 
 TEST(OrderBookTest, CancelOrderRemovesBuyOrder)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     Order buyOrder(BUY, 5, 100.0);
     ob.AddOrder(buyOrder);
@@ -148,7 +148,7 @@ TEST(OrderBookTest, CancelOrderRemovesBuyOrder)
 
 TEST(OrderBookTest, CancelOrderRemovesSellOrder)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     Order sellOrder(SELL, 3, 105.0);
     ob.AddOrder(sellOrder);
@@ -161,7 +161,7 @@ TEST(OrderBookTest, CancelOrderRemovesSellOrder)
 
 TEST(OrderBookTest, CancelNonExistentOrderReturnsFalse)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     bool canceled = ob.CancelOrder(99999);
 
@@ -170,7 +170,7 @@ TEST(OrderBookTest, CancelNonExistentOrderReturnsFalse)
 
 TEST(OrderBookTest, CancelOrderPreventsMatching)
 {
-    OrderBook ob;
+    MultiMapOrderBook ob;
 
     Order buyOrder(BUY, 1, 120.0);
     ob.AddOrder(buyOrder);

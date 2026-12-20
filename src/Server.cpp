@@ -9,7 +9,7 @@
 #include <netinet/in.h>
 #include <unistd.h>
 
-#include "OrderBook.hpp"
+#include "MultiMapOrderBook.hpp"
 #include "Order.hpp"
 
 namespace
@@ -70,7 +70,7 @@ void Server::stop()
 
 void Server::run()
 {
-    OrderBook orderbook;
+    MultiMapOrderBook orderbook;
 
     server_fd_ = socket(AF_INET, SOCK_STREAM, 0);
 
@@ -97,7 +97,7 @@ void Server::run()
 
 void Server::handleClient(int client_fd)
 {
-    static OrderBook orderbook; // shared across threads
+    static MultiMapOrderBook orderbook; // shared across threads
 
     char buffer[1024] = {0};
 
