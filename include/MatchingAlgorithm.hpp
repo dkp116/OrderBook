@@ -3,13 +3,14 @@
 
 #include "Order.hpp"
 #include "SpdlogLogger.hpp"
+#include "IMatchingAlgorithm.hpp"
 #include <map>
 #include <unordered_map>
 #include <functional>
 #include <memory>
 #include <cstdint>
 
-class MatchingAlgorithm
+class MatchingAlgorithm : public IMatchingAlgorithm
 {
 private:
     std::multimap<double, Order, std::greater<double>> &Bids;
