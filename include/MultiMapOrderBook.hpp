@@ -1,16 +1,16 @@
-#ifndef ORDERBOOK_HPP
-#define ORDERBOOK_HPP
+#ifndef MULTIMAPORDERBOOK_HPP
+#define MULTIMAPORDERBOOK_HPP
 
 #include "Order.hpp"
 #include "MatchingAlgorithm.hpp"
 #include "SpdlogLogger.hpp"
-#include "IOrderbook.hpp"
+#include "IOrderBook.hpp"
 #include <map>
 #include <unordered_map>
 #include <functional>
 #include <memory>
 
-class OrderBook : public IOrderBook
+class MultiMapOrderBook : public IOrderBook
 {
 private:
     std::multimap<double, Order, std::greater<double>> Bids;
@@ -20,7 +20,7 @@ private:
     std::shared_ptr<ILogger> logger;
 
 public:
-    OrderBook()
+    MultiMapOrderBook()
         : logger(std::make_shared<SpdlogLogger>()) {}
 
     void AddOrder(const Order &newOrderPlaced);

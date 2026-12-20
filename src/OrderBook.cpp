@@ -1,7 +1,7 @@
 #include <algorithm>
-#include "OrderBook.hpp"
+#include "MultiMapOrderBook.hpp"
 
-void OrderBook::AddOrder(const Order &newOrderPlaced)
+void MultiMapOrderBook::AddOrder(const Order &newOrderPlaced)
 {
     if (newOrderPlaced.getType() == Type::BUY)
     {
@@ -15,18 +15,18 @@ void OrderBook::AddOrder(const Order &newOrderPlaced)
     }
 }
 
-void OrderBook::MatchOrders()
+void MultiMapOrderBook::MatchOrders()
 {
     MatchingAlgorithm matcher(Bids, Asks, bidIterators, askIterators, logger);
     matcher.matchTopOfBook();
 }
 
-void OrderBook::addOrderAndMatch(const Order &newOrderPlaced){
+void MultiMapOrderBook::addOrderAndMatch(const Order &newOrderPlaced){
     AddOrder(newOrderPlaced);
     MatchOrders();
 }
 
-bool OrderBook::CancelOrder(uint64_t orderID)
+bool MultiMapOrderBook::CancelOrder(uint64_t orderID)
 {
     auto bidIt = bidIterators.find(orderID);
     if (bidIt != bidIterators.end())
