@@ -4,12 +4,13 @@
 #include "Order.hpp"
 #include "MatchingAlgorithm.hpp"
 #include "SpdlogLogger.hpp"
+#include "IOrderbook.hpp"
 #include <map>
 #include <unordered_map>
 #include <functional>
 #include <memory>
 
-class OrderBook
+class OrderBook : public IOrderBook
 {
 private:
     std::multimap<double, Order, std::greater<double>> Bids;
