@@ -99,33 +99,45 @@ int main() {
 
 - C++17 compatible compiler (GCC 7+, Clang 5+, MSVC 2017+)
 - CMake 3.10+
-- spdlog library (automatically downloaded via CMake)
+-  vcpkg package
+-  gtest library
+- spdlog library 
 
 ### Build Instructions
 
+
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/orderbook.git
-cd orderbook
+git clone https://github.com/dkp116/OrderBook.git
+cd orderbook    
 
-# Create build directory
-mkdir build && cd build
+```
+Ensure that VCPKG_ROOT is at the correct location of the vcpkg repo replace with location
 
-# Configure with CMake
-cmake ..
+```bash
+export VCPKG_ROOT="$HOME/vcpkg"  
+```
+To make this global then do 
+```bash
+echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.bashrc
+source ~/.bashrc
+```
+Now lets build this
 
-# Build the project
-make
+```bash
+
+cmake --preset OrderBook
+cmake --build out/build/OrderBook --parallel
 
 # Run tests
-make test
-# or
-ctest
+cd out/build/OrderBook
+ctest --output-on-failure
 ```
 
 ### Running the Application
 
 ```bash
+cd out/build/OrderBook
 # Show help
 ./OrderBookApp --help
 
