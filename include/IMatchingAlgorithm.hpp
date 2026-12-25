@@ -6,6 +6,7 @@
 class IMatchingAlgorithm {
 public:
     IMatchingAlgorithm() = default;
+    IMatchingAlgorithm(std::shared_ptr<ILogger> logger);
     virtual bool anyOrdersToMatch() = 0;
     virtual bool validateOrdersToMatch() = 0;
     virtual void FillOrder() = 0;  
