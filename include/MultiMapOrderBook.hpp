@@ -18,6 +18,7 @@ private:
     std::unordered_map<uint64_t, typename std::multimap<double, Order, std::greater<double>>::iterator> bidIterators;
     std::unordered_map<uint64_t, typename std::multimap<double, Order, std::less<double>>::iterator> askIterators;
     std::shared_ptr<ILogger> logger;
+    std::unique_ptr<IMatchingAlgorithm> matchingAlgorithm;
 
 public:
     MultiMapOrderBook()
@@ -29,6 +30,7 @@ public:
     bool CancelOrder(uint64_t orderID);
     const std::multimap<double, Order, std::greater<double>>& getBidsMap() const { return Bids; }
     const std::multimap<double, Order, std::less<double>>& getAsksMap() const { return Asks; }
+    void setMatchingAlgorithm(std::unique_ptr<IMatchingAlgorithm> algorithm);
 };
 
 #endif
