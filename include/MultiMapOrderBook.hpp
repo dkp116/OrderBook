@@ -30,6 +30,8 @@ public:
     bool CancelOrder(uint64_t orderID);
     const std::multimap<double, Order, std::greater<double>>& getBidsMap() const { return Bids; }
     const std::multimap<double, Order, std::less<double>>& getAsksMap() const { return Asks; }
+    const std::unordered_map<uint64_t, typename std::multimap<double, Order, std::greater<double>>::iterator> & getBidIterators() const { return bidIterators; }
+    const std::unordered_map<uint64_t, typename std::multimap<double, Order, std::less<double>>::iterator> & getAskIterators() const { return askIterators; }
     void setMatchingAlgorithm(std::unique_ptr<IMatchingAlgorithm> algorithm);
 };
 
