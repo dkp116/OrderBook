@@ -15,7 +15,6 @@ public:
     
     void setMathchingAlgorithm() override{
          orderBook_.setMatchingAlgorithm(std::make_unique<MultiMapMatchingAlgorithm>(std::make_shared<SpdlogLogger>()));
-        //  orderBook_.setMatchingAlgorithm();
     }
 
     MultiMapOrderBook build() {
