@@ -37,9 +37,16 @@ TEST(OrderTest, GetOrderIDIsMonotonic)
 // ORDERBOOK TESTS
 // --------------------
 
+
 TEST(OrderBookTest, BuyOrderAddedToBuySide)
 {
     MultiMapOrderBook ob;
+
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
 
     ob.AddOrder(Order(BUY, 5, 100.0));
 
@@ -51,6 +58,12 @@ TEST(OrderBookTest, SellOrderAddedToSellSide)
 {
     MultiMapOrderBook ob;
 
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
+
     ob.AddOrder(Order(SELL, 2, 105.0));
 
     EXPECT_EQ(ob.getBidsMap().size(), 0);
@@ -60,6 +73,12 @@ TEST(OrderBookTest, SellOrderAddedToSellSide)
 TEST(OrderBookTest, MultipleOrdersAddedCorrectly)
 {
     MultiMapOrderBook ob;
+
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
 
     ob.AddOrder(Order(BUY, 1, 100.0));
     ob.AddOrder(Order(SELL, 2, 105.0));
@@ -72,11 +91,18 @@ TEST(OrderBookTest, ReorderWhenMultipleBuyOrders)
 {
     MultiMapOrderBook ob;
 
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
+
     ob.AddOrder(Order(BUY, 1, 100.0));
     ob.AddOrder(Order(BUY, 1, 105.0));
     ob.AddOrder(Order(BUY, 1, 102.0));
 
     auto it = ob.getBidsMap().begin();
+
     EXPECT_DOUBLE_EQ(it->second.getPrice(), 105.0);
     ++it;
     EXPECT_DOUBLE_EQ(it->second.getPrice(), 102.0);
@@ -88,11 +114,18 @@ TEST(OrderBookTest, ReorderWhenMultipleSellOrders)
 {
     MultiMapOrderBook ob;
 
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
+
     ob.AddOrder(Order(SELL, 1, 100.0));
     ob.AddOrder(Order(SELL, 1, 105.0));
     ob.AddOrder(Order(SELL, 1, 102.0));
 
     auto it = ob.getAsksMap().begin();
+
     EXPECT_DOUBLE_EQ(it->second.getPrice(), 100.0);
     ++it;
     EXPECT_DOUBLE_EQ(it->second.getPrice(), 102.0);
@@ -103,6 +136,12 @@ TEST(OrderBookTest, ReorderWhenMultipleSellOrders)
 TEST(OrderBookTest, AddOrderAndMatchTriggersMatching)
 {
     MultiMapOrderBook ob;
+
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
 
     ob.addOrderAndMatch(Order(BUY, 1, 120.0));
     ob.addOrderAndMatch(Order(SELL, 1, 110.0));
@@ -115,6 +154,12 @@ TEST(OrderBookTest, NoMatchWhenPricesDoNotCross)
 {
     MultiMapOrderBook ob;
 
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
+
     ob.addOrderAndMatch(Order(BUY, 1, 100.0));
     ob.addOrderAndMatch(Order(SELL, 1, 110.0));
 
@@ -126,6 +171,12 @@ TEST(OrderBookTest, PartialFillKeepsRemainingQuantity)
 {
     MultiMapOrderBook ob;
 
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
+
     ob.AddOrder(Order(BUY, 5, 120.0));
     ob.addOrderAndMatch(Order(SELL, 2, 110.0));
 
@@ -136,6 +187,12 @@ TEST(OrderBookTest, PartialFillKeepsRemainingQuantity)
 TEST(OrderBookTest, CancelOrderRemovesBuyOrder)
 {
     MultiMapOrderBook ob;
+
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
 
     Order buyOrder(BUY, 5, 100.0);
     ob.AddOrder(buyOrder);
@@ -150,6 +207,12 @@ TEST(OrderBookTest, CancelOrderRemovesSellOrder)
 {
     MultiMapOrderBook ob;
 
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
+
     Order sellOrder(SELL, 3, 105.0);
     ob.AddOrder(sellOrder);
 
@@ -163,6 +226,12 @@ TEST(OrderBookTest, CancelNonExistentOrderReturnsFalse)
 {
     MultiMapOrderBook ob;
 
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
+
     bool canceled = ob.CancelOrder(99999);
 
     EXPECT_FALSE(canceled);
@@ -172,22 +241,27 @@ TEST(OrderBookTest, CancelOrderPreventsMatching)
 {
     MultiMapOrderBook ob;
 
+    ob.setMatchingAlgorithm(
+        std::make_unique<MultiMapMatchingAlgorithm>(
+            std::make_shared<SpdlogLogger>()
+        )
+    );
+
     Order buyOrder(BUY, 1, 120.0);
     ob.AddOrder(buyOrder);
+
     Order sellOrder(SELL, 1, 110.0);
     ob.AddOrder(sellOrder);
 
-    // Orders are added but not matched yet
     EXPECT_EQ(ob.getBidsMap().size(), 1);
     EXPECT_EQ(ob.getAsksMap().size(), 1);
 
-    // Cancel the buy order
     bool canceled = ob.CancelOrder(buyOrder.getID());
+
     EXPECT_TRUE(canceled);
 
-    // Now match - should not match since buy is gone
     ob.MatchOrders();
 
     EXPECT_TRUE(ob.getBidsMap().empty());
-    EXPECT_EQ(ob.getAsksMap().size(), 1);  // Sell order still there
+    EXPECT_EQ(ob.getAsksMap().size(), 1);
 }

@@ -17,8 +17,8 @@ void MultiMapOrderBook::AddOrder(const Order &newOrderPlaced)
 
 void MultiMapOrderBook::MatchOrders()       // this needs to be made generic, possibly add to constructor of orderbook in designer
 {
-    MultiMapMatchingAlgorithm matcher(Bids, Asks, bidIterators, askIterators, logger);
-    matcher.matchTopOfBook();
+    matchingAlgorithm->UpdateBidAndAsk(Bids, Asks, bidIterators, askIterators);
+    matchingAlgorithm->matchTopOfBook();
 }
 
 void MultiMapOrderBook::addOrderAndMatch(const Order &newOrderPlaced){

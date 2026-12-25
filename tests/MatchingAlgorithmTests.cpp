@@ -41,7 +41,8 @@ TEST(MatchingAlgorithmTest, ReturnsFalseWhenBothSidesEmpty)
     std::unordered_map<uint64_t, typename std::multimap<double, Order, std::less<double>>::iterator> askIterators;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     EXPECT_FALSE(algo.anyOrdersToMatch());
 }
@@ -58,7 +59,8 @@ TEST(MatchingAlgorithmTest, ReturnsFalseWhenAsksEmpty)
     bidIterators[buy.getID()] = it;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     EXPECT_FALSE(algo.anyOrdersToMatch());
 }
@@ -75,7 +77,8 @@ TEST(MatchingAlgorithmTest, ReturnsFalseWhenBidsEmpty)
     askIterators[sell.getID()] = it;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     EXPECT_FALSE(algo.anyOrdersToMatch());
 }
@@ -96,7 +99,8 @@ TEST(MatchingAlgorithmTest, OrdersCanBeFilled)
     askIterators[sell.getID()] = ait;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     EXPECT_TRUE(algo.validateOrdersToMatch());
 }
@@ -117,7 +121,8 @@ TEST(MatchingAlgorithmTest, OrdersCannotBeFilled)
     askIterators[sell.getID()] = ait;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     EXPECT_FALSE(algo.validateOrdersToMatch());
 }
@@ -138,7 +143,8 @@ TEST(MatchingAlgorithmTest, FillOrder)
     askIterators[sell.getID()] = ait;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     algo.FillOrder();
 
@@ -162,7 +168,8 @@ TEST(MatchingAlgorithmTest, CleanOrders)
     askIterators[sell.getID()] = ait;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     algo.CleanOrders();
 
@@ -185,7 +192,8 @@ TEST(MatchingAlgorithmTest, MatchExecutesTradeAndCleansOrders)
     askIterators[sell.getID()] = ait;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     algo.matchTopOfBook();
 
@@ -209,7 +217,8 @@ TEST(MatchingAlgorithmTest, MatchExecutesTradeAndCleansOrdersLeaveRemaining)
     askIterators[sell.getID()] = ait;
 
     auto log = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, log);
+    MultiMapMatchingAlgorithm algo(log);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     algo.matchTopOfBook();
 
@@ -233,7 +242,8 @@ TEST(MatchingAlgorithmTest, LogsTradeOnFillOrder)
     askIterators[sell.getID()] = ait;
 
     auto mockLogger = std::make_shared<MockLogger>();
-    MultiMapMatchingAlgorithm algo(bids, asks, bidIterators, askIterators, mockLogger);
+    MultiMapMatchingAlgorithm algo(mockLogger);
+    algo.UpdateBidAndAsk(bids, asks, bidIterators, askIterators);
 
     algo.FillOrder();
 
