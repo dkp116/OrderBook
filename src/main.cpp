@@ -12,13 +12,15 @@
 
 #include "MultiMapOrderBook.hpp"
 #include "Order.hpp"
-
+#include "MultiMapOrderBookBuilder.hpp"
 #include "Server.hpp"
 
 int main(int argc, char* argv[])
 {
     bool run_server = false;
     int port = 8080;
+    MultiMapOrderBookBuilder builder;
+    MultiMapOrderBook ob = builder.build();
 
     // Parse command line arguments
     for (int i = 1; i < argc; ++i) {
@@ -39,7 +41,9 @@ int main(int argc, char* argv[])
     }
 
     if (run_server) {
-        Server server(port);
+        MultiMapOrderBookBuilder orderBookBuilder;
+        auto orderBook = orderBookBuilder.build();
+        Server server(orderBook, port);
         server.start();
 
         std::cout << "OrderBook TCP Server running on port " << port << "...\n"

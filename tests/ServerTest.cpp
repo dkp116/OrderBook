@@ -8,6 +8,7 @@
 #include <sstream>
 #include <streambuf>
 #include "Server.hpp"
+#include "MultiMapOrderBook.hpp"
 
 std::string send_order(const std::string& msg)
 {
@@ -32,8 +33,8 @@ std::string send_order(const std::string& msg)
 
 TEST(IntegrationTest, BasicOrderAccepted)
 {
-    Server server(8080);
-    server.start();
+MultiMapOrderBook orderBook;
+Server server(orderBook, 8080);    server.start();
 
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
@@ -51,7 +52,8 @@ TEST(IntegrationTest, MatchAppearsInLogs)
 {
     testing::internal::CaptureStdout();
 
-    Server server(8080);
+    MultiMapOrderBook orderBook;
+Server server(orderBook, 8080);
     server.start();
 
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
