@@ -15,7 +15,7 @@ void MultiMapOrderBook::AddOrder(const Order &newOrderPlaced)
     }
 }
 
-void MultiMapOrderBook::MatchOrders()
+void MultiMapOrderBook::MatchOrders()       // this needs to be made generic, possibly add to constructor of orderbook in designer
 {
     MultiMapMatchingAlgorithm matcher(Bids, Asks, bidIterators, askIterators, logger);
     matcher.matchTopOfBook();
@@ -43,4 +43,9 @@ bool MultiMapOrderBook::CancelOrder(uint64_t orderID)
         return true;
     }
     return false;
+}
+
+void MultiMapOrderBook::setMatchingAlgorithm(std::unique_ptr<IMatchingAlgorithm> algorithm)
+{
+    matchingAlgorithm = std::move(algorithm);
 }
