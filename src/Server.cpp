@@ -38,8 +38,11 @@ namespace
     }
 }
 
-Server::Server(int port)
-    : port_(port), server_fd_(-1), running_(false)
+Server::Server(MultiMapOrderBook& matchingAlgorithm, int port)
+    : port_(port),
+      server_fd_(-1),
+      orderBook_(matchingAlgorithm),
+      running_(false)
 {
 }
 
@@ -70,7 +73,6 @@ void Server::stop()
 
 void Server::run()
 {
-    MultiMapOrderBook orderbook;
 
     server_fd_ = socket(AF_INET, SOCK_STREAM, 0);
 
@@ -97,7 +99,6 @@ void Server::run()
 
 void Server::handleClient(int client_fd)
 {
-    static MultiMapOrderBook orderbook; // shared across threads
 
     char buffer[1024] = {0};
 
@@ -117,7 +118,7 @@ void Server::handleClient(int client_fd)
 
         {
             std::lock_guard<std::mutex> lock(ob_mutex);
-            orderbook.addOrderAndMatch(order);
+            orderBook_.addOrderAndMatch(order);
         }
 
         std::string response = "OK\n";
