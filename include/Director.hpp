@@ -1,17 +1,20 @@
-#include <IBuilder.hpp>
-#include <IOrderBook.hpp>
 
-class Director{
-    private:
-    IBuilder* builder;
+#pragma once
 
-    public:
-    Director(IBuilder&& builder_){
-        builder = builder_;
-    }
+#include "IBuilder.hpp"
+#include "IOrderBook.hpp"
+#include <memory>
+#include <utility>
 
-    IOrderBook build(){
+class Director {
+private:
+    std::unique_ptr<IBuilder> builder;
+
+public:
+    explicit Director(std::unique_ptr<IBuilder> builder_)
+        : builder(std::move(builder_)) {}
+
+    std::unique_ptr<IOrderBook> build() {
         return builder->build();
     }
-
-}
+};

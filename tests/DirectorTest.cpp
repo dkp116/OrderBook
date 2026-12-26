@@ -1,15 +1,28 @@
-// #include <gtest/gtest.h>
-// #include <type_traits>
-// #include "Director.hpp"
-// #include "MultiMapOrderBookBuilder.hpp"
-// #include "MultiMapOrderBook.hpp"
+#include <gtest/gtest.h>
+#include <memory>
+#include <type_traits>
 
-// TEST(DirectorTest, Constructor initializes builder) {
+#include "Director.hpp"
+#include "IBuilder.hpp"
+#include "IOrderBook.hpp"
+#include "MultiMapOrderBookBuilder.hpp"
 
-//     MultiMapOrderBookBuilder builder;
-//     Director director(std::move(builder));
-//     auto multiMapOrderBook = director.build();
+TEST(DirectorTest, ConstructorInitializesBuilder) {
 
-    
-//     ASSERT_TRUE(std::is_same_v<multiMapOrderBook , MultiMapOrderBook>, true); 
-// }
+    // Arrange
+    std::unique_ptr<IBuilder> builder =
+        std::make_unique<MultiMapOrderBookBuilder>();
+
+    // Act
+    Director director(std::move(builder));
+
+    auto orderBook = director.build();
+
+    // Assert
+    ASSERT_NE(orderBook, nullptr);
+
+    EXPECT_TRUE((std::is_same_v<
+        decltype(orderBook),
+        std::unique_ptr<IOrderBook>
+    >));
+}
