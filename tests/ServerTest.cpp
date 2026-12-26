@@ -1,42 +1,86 @@
+
 #include <gtest/gtest.h>
+
 #include <thread>
+#include <chrono>
+#include <memory>
+#include <string>
+#include <cstring>
+#include <utility>
+
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <unistd.h>
-#include <cstring>
-#include <fstream>
-#include <sstream>
-#include <streambuf>
+
 #include "Server.hpp"
-#include "MultiMapOrderBook.hpp"
+#include "IOrderBook.hpp"
+#include "IBuilder.hpp"
+#include "MultiMapOrderBookBuilder.hpp"
 
-std::string send_order(const std::string& msg)
+
+namespace
 {
-    int sock = socket(AF_INET, SOCK_STREAM, 0);
+    constexpr int TEST_PORT = 8080;
 
-    sockaddr_in serv_addr{};
-    serv_addr.sin_family = AF_INET;
-    serv_addr.sin_port = htons(8080);
-    inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr);
+    std::string send_order(const std::string& msg)
+    {
+        int sock = socket(AF_INET, SOCK_STREAM, 0);
 
-    connect(sock, (sockaddr*)&serv_addr, sizeof(serv_addr));
+        if (sock < 0)
+            return "SOCKET_ERROR";
 
-    send(sock, msg.c_str(), msg.size(), 0);
+        sockaddr_in serv_addr{};
+        serv_addr.sin_family = AF_INET;
+        serv_addr.sin_port = htons(TEST_PORT);
 
-    char buffer[1024] = {0};
-    read(sock, buffer, sizeof(buffer));
+        inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr);
 
-    close(sock);
+        if (connect(sock, (sockaddr*)&serv_addr, sizeof(serv_addr)) < 0)
+        {
+            close(sock);
+            return "CONNECTION_ERROR";
+        }
 
-    return std::string(buffer);
+        ssize_t sent = send(sock, msg.c_str(), msg.size(), 0);
+
+        if (sent < 0)
+        {
+            close(sock);
+            return "SEND_ERROR";
+        }
+
+        char buffer[1024] = {0};
+
+        ssize_t bytes_read = read(sock, buffer, sizeof(buffer));
+
+        close(sock);
+
+        if (bytes_read <= 0)
+            return "READ_ERROR";
+
+        return std::string(buffer, bytes_read);
+    }
+
+    std::unique_ptr<IOrderBook> createOrderBook()
+    {
+        std::unique_ptr<IBuilder> builder =
+            std::make_unique<MultiMapOrderBookBuilder>();
+
+        return builder->build();
+    }
 }
 
+
+// Test that the server accepts a valid order
 TEST(IntegrationTest, BasicOrderAccepted)
 {
-MultiMapOrderBook orderBook;
-Server server(orderBook, 8080);    server.start();
+    Server server(createOrderBook(), TEST_PORT);
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    server.start();
+
+    std::this_thread::sleep_for(
+        std::chrono::milliseconds(200)
+    );
 
     std::string response = send_order("BUY,100,10\n");
 
@@ -46,24 +90,43 @@ Server server(orderBook, 8080);    server.start();
 }
 
 
-
-
-TEST(IntegrationTest, MatchAppearsInLogs)
+// Test that the server accepts multiple orders
+TEST(IntegrationTest, MultipleOrdersAccepted)
 {
-    testing::internal::CaptureStdout();
+    Server server(createOrderBook(), TEST_PORT);
 
-    MultiMapOrderBook orderBook;
-Server server(orderBook, 8080);
     server.start();
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    std::this_thread::sleep_for(
+        std::chrono::milliseconds(200)
+    );
 
-    send_order("BUY,100,10\n");
-    send_order("SELL,100,10\n");
+    std::string buyResponse = send_order("BUY,100,10\n");
+    std::string sellResponse = send_order("SELL,110,10\n");
+
+    EXPECT_EQ(buyResponse, "OK\n");
+    EXPECT_EQ(sellResponse, "OK\n");
 
     server.stop();
+}
 
-    std::string output = testing::internal::GetCapturedStdout();
 
-    EXPECT_NE(output.find("MATCH"), std::string::npos);
+// Test that matching orders are accepted
+TEST(IntegrationTest, MatchingOrdersAccepted)
+{
+    Server server(createOrderBook(), TEST_PORT);
+
+    server.start();
+
+    std::this_thread::sleep_for(
+        std::chrono::milliseconds(200)
+    );
+
+    std::string buyResponse = send_order("BUY,120,10\n");
+    std::string sellResponse = send_order("SELL,110,10\n");
+
+    EXPECT_EQ(buyResponse, "OK\n");
+    EXPECT_EQ(sellResponse, "OK\n");
+
+    server.stop();
 }

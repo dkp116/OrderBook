@@ -1,27 +1,30 @@
-
 #ifndef MULTIMAPORDERBOOKBUILDER_HPP
 #define MULTIMAPORDERBOOKBUILDER_HPP
 
 #include "IBuilder.hpp"
 #include "MultiMapOrderBook.hpp"
-#include <utility>
+#include <memory>
 
 class MultiMapOrderBookBuilder : public IBuilder {
 private:
-    MultiMapOrderBook orderBook_;
+    std::unique_ptr<IOrderBook> orderBook_;
 
 public:
-     MultiMapOrderBookBuilder() = default;
-    
-    void setMathchingAlgorithm() override{
-         orderBook_.setMatchingAlgorithm(std::make_unique<MultiMapMatchingAlgorithm>(std::make_shared<SpdlogLogger>()));
+    MultiMapOrderBookBuilder()
+        : orderBook_(std::make_unique<MultiMapOrderBook>()) {}
+
+    void setMatchingAlgorithm() override {
+        orderBook_->setMatchingAlgorithm(
+            std::make_unique<MultiMapMatchingAlgorithm>(
+                std::make_shared<SpdlogLogger>()
+            )
+        );
     }
 
-    MultiMapOrderBook build() {
-        setMathchingAlgorithm();
+    std::unique_ptr<IOrderBook> build() override {
+        setMatchingAlgorithm();
         return std::move(orderBook_);
     }
-
 };
 
 #endif
