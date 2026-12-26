@@ -1,16 +1,18 @@
+
 #pragma once
 
 #include <atomic>
 #include <thread>
 #include <mutex>
+#include <memory>
 
-#include "MultiMapOrderBook.hpp"
+#include "IOrderBook.hpp"
 
 class Server
 {
 public:
     explicit Server(
-        MultiMapOrderBook& matchingAlgorithm,
+        std::unique_ptr<IOrderBook> orderBook,
         int port = 8080
     );
 
@@ -25,7 +27,7 @@ private:
     int port_;
     int server_fd_;
 
-    MultiMapOrderBook& orderBook_;
+    std::unique_ptr<IOrderBook> orderBook_;
     std::mutex ob_mutex_;
 
     std::atomic<bool> running_;

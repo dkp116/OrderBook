@@ -1,21 +1,21 @@
+
 #include "Server.hpp"
 
 #include <iostream>
 #include <sstream>
 #include <mutex>
 #include <cstring>
+#include <string>
+#include <utility>
 
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
 
-#include "MultiMapOrderBook.hpp"
 #include "Order.hpp"
 
 namespace
 {
-    std::mutex ob_mutex;
-
     Type parseType(const std::string& s)
     {
         return (s == "BUY") ? BUY : SELL;
@@ -38,10 +38,10 @@ namespace
     }
 }
 
-Server::Server(MultiMapOrderBook& matchingAlgorithm, int port)
+Server::Server(std::unique_ptr<IOrderBook> orderBook, int port)
     : port_(port),
       server_fd_(-1),
-      orderBook_(matchingAlgorithm),
+      orderBook_(std::move(orderBook)),
       running_(false)
 {
 }
@@ -56,16 +56,19 @@ void Server::stop()
 {
     running_ = false;
 
-    // connect to self to unblock accept()
+    // Connect to self to unblock accept()
     int sock = socket(AF_INET, SOCK_STREAM, 0);
 
-    sockaddr_in addr{};
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(port_);
-    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (sock >= 0)
+    {
+        sockaddr_in addr{};
+        addr.sin_family = AF_INET;
+        addr.sin_port = htons(port_);
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 
-    connect(sock, (sockaddr*)&addr, sizeof(addr));
-    close(sock);
+        connect(sock, (sockaddr*)&addr, sizeof(addr));
+        close(sock);
+    }
 
     if (server_thread_.joinable())
         server_thread_.join();
@@ -73,33 +76,62 @@ void Server::stop()
 
 void Server::run()
 {
-
     server_fd_ = socket(AF_INET, SOCK_STREAM, 0);
+
+    if (server_fd_ < 0)
+        return;
+
+    int opt = 1;
+    setsockopt(server_fd_, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 
     sockaddr_in address{};
     address.sin_family = AF_INET;
     address.sin_port = htons(port_);
     address.sin_addr.s_addr = INADDR_ANY;
 
-    bind(server_fd_, (sockaddr*)&address, sizeof(address));
-    listen(server_fd_, 10);
+    if (bind(server_fd_, (sockaddr*)&address, sizeof(address)) < 0)
+    {
+        close(server_fd_);
+        server_fd_ = -1;
+        running_ = false;
+        return;
+    }
+
+    if (listen(server_fd_, 10) < 0)
+    {
+        close(server_fd_);
+        server_fd_ = -1;
+        running_ = false;
+        return;
+    }
 
     while (running_)
     {
         int client_fd = accept(server_fd_, nullptr, nullptr);
 
         if (client_fd < 0)
+        {
+            if (!running_)
+                break;
+
             continue;
+        }
+
+        if (!running_)
+        {
+            close(client_fd);
+            break;
+        }
 
         std::thread(&Server::handleClient, this, client_fd).detach();
     }
 
     close(server_fd_);
+    server_fd_ = -1;
 }
 
 void Server::handleClient(int client_fd)
 {
-
     char buffer[1024] = {0};
 
     ssize_t bytes_read = read(client_fd, buffer, sizeof(buffer) - 1);
@@ -110,15 +142,15 @@ void Server::handleClient(int client_fd)
         return;
     }
 
-    std::string msg(buffer);
+    std::string msg(buffer, bytes_read);
 
     try
     {
         Order order = parseOrder(msg);
 
         {
-            std::lock_guard<std::mutex> lock(ob_mutex);
-            orderBook_.addOrderAndMatch(order);
+            std::lock_guard<std::mutex> lock(ob_mutex_);
+            orderBook_->addOrderAndMatch(order);
         }
 
         std::string response = "OK\n";

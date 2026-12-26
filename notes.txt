@@ -1,0 +1,21 @@
+So I want to be able to interchange between the configs ie multimapOrderBook and multimap matching algo 
+with other algos but only the multmapOrderBook can use the multimap matching algo, currently this should be fine as its only called in there
+Quick solution would be to make a factory method on the type of configs we want to use.
+
+
+Use  a director here with builders, builder for each Orderbook and each orderbook passes in its own matching algo 
+There server calls the director to give the orderbook we want
+
+How do we want to use the builder pattern here?
+I think we will use the builder like this:
+we want the orderbook and then type of matching algorithm we want to use 
+
+director (MultiMapOrderBookBuilder)
+
+general steps :
+Create orderbook
+Create matching algorithm 
+Add matching algorithm to orderbook
+
+
+Lets keep the mathcing algo the same constructor, just how we referecne the bids , ask and iterators make them accessible via api
