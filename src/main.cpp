@@ -8,6 +8,7 @@
 #include "IOrderBook.hpp"
 #include "MultiMapOrderBookBuilder.hpp"
 #include "Server.hpp"
+#include "Director.hpp"
 
 int main(int argc, char* argv[])
 {
@@ -43,11 +44,10 @@ int main(int argc, char* argv[])
     if (run_server)
     {
         // Construct the builder through its interface
-        std::unique_ptr<IBuilder> builder =
-            std::make_unique<MultiMapOrderBookBuilder>();
+        Director config(std::make_unique<MultiMapOrderBookBuilder>());
 
         // Build the order book through its interface
-        std::unique_ptr<IOrderBook> orderBook = builder->build();
+        std::unique_ptr<IOrderBook> orderBook = config.build();
 
         // Transfer ownership to Server
         Server server(std::move(orderBook), port);
