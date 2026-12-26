@@ -34,15 +34,28 @@
             }
         },
         {
-            "name": "gcc-debug",
-            "displayName": "GCC Debug",
-            "description": "GCC Debug build using vcpkg and Ninja",
+            "name": "gcc-debug-with-sanitizers",
+            "displayName": "GCC Debug (ASan + UBSan)",
+            "description": "GCC Debug build with AddressSanitizer and UndefinedBehaviorSanitizer",
             "inherits": "gcc",
 
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "ENABLE_ASAN": "ON",
                 "ENABLE_UBSAN": "ON"
+            }
+        },
+        {
+            "name": "gcc-debug-with-thread",
+            "displayName": "GCC Debug (TSan)",
+            "description": "GCC Debug build with ThreadSanitizer",
+            "inherits": "gcc",
+
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ENABLE_ASAN": "OFF",
+                "ENABLE_UBSAN": "OFF",
+                "ENABLE_TSAN": "ON"
             }
         },
         {
@@ -61,8 +74,12 @@
 
     "buildPresets": [
         {
-            "name": "gcc-debug",
-            "configurePreset": "gcc-debug"
+            "name": "gcc-debug-with-sanitizers",
+            "configurePreset": "gcc-debug-with-sanitizers"
+        },
+        {
+            "name": "gcc-debug-with-thread",
+            "configurePreset": "gcc-debug-with-thread"
         },
         {
             "name": "gcc-release",
@@ -72,8 +89,15 @@
 
     "testPresets": [
         {
-            "name": "gcc-debug",
-            "configurePreset": "gcc-debug",
+            "name": "gcc-debug-with-sanitizers",
+            "configurePreset": "gcc-debug-with-sanitizers",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "gcc-debug-with-thread",
+            "configurePreset": "gcc-debug-with-thread",
             "output": {
                 "outputOnFailure": true
             }
