@@ -1,17 +1,88 @@
+
 {
     "version": 8,
+
     "configurePresets": [
         {
-            "name": "OrderBook",
-            "displayName": "GCC 16.1.1 x86_64-redhat-linux",
-            "description": "Using compilers: C = /usr/bin/gcc, CXX = /usr/bin/g++",
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja",
             "binaryDir": "${sourceDir}/out/build/${presetName}",
+            "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+
             "cacheVariables": {
                 "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}",
+
+                "ENABLE_ASAN": "OFF",
+                "ENABLE_TSAN": "OFF",
+                "ENABLE_UBSAN": "OFF",
+                "ENABLE_LSAN": "OFF",
+
+                "ENABLE_STRICT_WARNINGS": "ON",
+                "ENABLE_WARNINGS_AS_ERRORS": "OFF",
+                "ENABLE_CLANG_TIDY": "OFF"
+            }
+        },
+        {
+            "name": "gcc",
+            "hidden": true,
+            "inherits": "base",
+
+            "cacheVariables": {
                 "CMAKE_C_COMPILER": "/usr/bin/gcc",
-                "CMAKE_CXX_COMPILER": "/usr/bin/g++",
+                "CMAKE_CXX_COMPILER": "/usr/bin/g++"
+            }
+        },
+        {
+            "name": "gcc-debug",
+            "displayName": "GCC Debug",
+            "description": "GCC Debug build using vcpkg and Ninja",
+            "inherits": "gcc",
+
+            "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+                "ENABLE_ASAN": "ON",
+                "ENABLE_UBSAN": "ON"
+            }
+        },
+        {
+            "name": "gcc-release",
+            "displayName": "GCC Release",
+            "description": "GCC Release build using vcpkg and Ninja",
+            "inherits": "gcc",
+
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "ENABLE_STRICT_WARNINGS": "ON",
+                "ENABLE_WARNINGS_AS_ERRORS": "ON"
+            }
+        }
+    ],
+
+    "buildPresets": [
+        {
+            "name": "gcc-debug",
+            "configurePreset": "gcc-debug"
+        },
+        {
+            "name": "gcc-release",
+            "configurePreset": "gcc-release"
+        }
+    ],
+
+    "testPresets": [
+        {
+            "name": "gcc-debug",
+            "configurePreset": "gcc-debug",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "gcc-release",
+            "configurePreset": "gcc-release",
+            "output": {
+                "outputOnFailure": true
             }
         }
     ]

@@ -10,6 +10,7 @@ target_link_libraries(${This} PRIVATE
     GTest::gtest_main
     spdlog::spdlog
     OrderbookCore
+    project_build_options
 )
 
 include(GoogleTest)
